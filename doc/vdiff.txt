@@ -1,0 +1,89 @@
+*vdiff.nvim*  Capture PR-review comments as local JSON while you read
+
+==============================================================================
+CONTENTS                                                       *vdiff-contents*
+
+  1. Introduction .......................... |vdiff-introduction|
+  2. Usage .................................. |vdiff-usage|
+  3. Commands ............................... |vdiff-commands|
+  4. Mappings ................................ |vdiff-mappings|
+  5. API ..................................... |vdiff-api|
+  6. Highlights .............................. |vdiff-highlights|
+  7. Storage ................................. |vdiff-storage|
+
+==============================================================================
+1. INTRODUCTION                                            *vdiff-introduction*
+
+vdiff.nvim lets you jot review comments against line ranges in any file,
+storing them as a plain JSON file next to the repo's git directory. It works
+standalone in your everyday nvim config, and automatically inside vdiff
+(github.com/jowi-dev/vdiff)'s embedded nvim pane, since the embedded session
+runs your normal config.
+
+==============================================================================
+2. USAGE                                                          *vdiff-usage*
+
+Select a range in visual mode and run `:VdiffComment` (or press the default
+mapping, |vdiff-comment-default|). A floating scratch window opens for the
+comment body; submit with <CR> (normal mode) or `:w`, cancel with `q` or
+<Esc>. Run `:VdiffComments` to browse everything captured in the current
+repo via the quickfix list.
+
+==============================================================================
+3. COMMANDS                                                    *vdiff-commands*
+
+                                                              *:VdiffComment*
+:[range]VdiffComment    Compose a comment for `range` (defaults to the
+                        current line). Works from visual mode as
+                        `:'<,'>VdiffComment`.
+
+                                                             *:VdiffComments*
+:VdiffComments          Load every comment for the current repo into the
+                        quickfix list and open it.
+
+==============================================================================
+4. MAPPINGS                                                    *vdiff-mappings*
+
+                                                      *<Plug>(vdiff-comment)*
+<Plug>(vdiff-comment)   Visual-mode operator equivalent to `:VdiffComment`.
+
+                                                       *vdiff-comment-default*
+<leader>vc              (visual mode) Default mapping for
+                         <Plug>(vdiff-comment). Skip by setting
+                         `vim.g.vdiff_no_default_mappings = 1` before this
+                         plugin loads.
+
+==============================================================================
+5. API                                                                *vdiff-api*
+
+                                                          *vdiff.setup()*
+require('vdiff').setup({opts})
+        Optional. {opts.default_mappings} (boolean, default `true`) — set
+        to `false` to skip the default <leader>vc mapping. Works with zero
+        `setup()` call.
+
+                                                    *vdiff.comment_range()*
+require('vdiff').comment_range({start_line}, {end_line}, {opts})
+        Open the compose float for the current buffer over
+        {start_line}..{end_line} (1-based, inclusive). {opts.node}, if
+        given, is saved as the comment's `node` field — this is how vdiff's
+        Rust side attaches an architecture-graph node id to a comment
+        captured via its `c` key.
+
+==============================================================================
+6. HIGHLIGHTS                                                *vdiff-highlights*
+
+VdiffComment            Background of a commented line range (`default`,
+                         overridable by your colorscheme).
+VdiffCommentSign         Gutter sign color for commented lines (`default`).
+
+==============================================================================
+7. STORAGE                                                      *vdiff-storage*
+
+Comments are stored at `<git-dir>/vdiff/comments.json`, where `<git-dir>` is
+resolved via `git rev-parse --absolute-git-dir` (not `<toplevel>/.git` —
+this makes linked worktrees get their own independent store). See the
+README's schema block for the exact JSON shape. Deleting or editing
+comments is out of scope for this plugin: hand-edit the JSON.
+
+vim:tw=78:ts=8:noet:ft=help:norl:
